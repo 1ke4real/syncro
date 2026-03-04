@@ -1,50 +1,37 @@
-import { useState } from "react";
-import reactLogo from "./assets/react.svg";
-import { invoke } from "@tauri-apps/api/core";
 import "./App.css";
+import { AddTodoForm } from "./components/AddTodoForm";
+import { TodoList } from "./components/TodoList";
+import { useTodos } from "./hooks/useTodos";
 
 function App() {
-	const [greetMsg, setGreetMsg] = useState("");
-	const [name, setName] = useState("");
+	const { todos, add, toggle, remove, reorder } = useTodos();
 
-	async function greet() {
-		// Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-		setGreetMsg(await invoke("greet", { name }));
-	}
+	const remaining = todos.filter((t) => !t.completed).length;
 
 	return (
-		<main className="container">
-			<h1>Welcome to Tauri + React</h1>
+		<div className="min-h-screen bg-zinc-950 text-zinc-100 flex items-start justify-center pt-16 px-4">
+			<div className="w-full max-w-lg flex flex-col gap-6">
+				<div>
+					<h1 className="text-xl font-semibold text-zinc-100 tracking-tight">
+						Tâches
+					</h1>
+					{todos.length > 0 && (
+						<p className="text-sm text-zinc-500 mt-0.5">
+							{remaining} restante{remaining !== 1 ? "s" : ""} · {todos.length} au total
+						</p>
+					)}
+				</div>
 
-			<div className="row">
-				<a href="https://vite.dev" target="_blank" rel="noopener">
-					<img src="/vite.svg" className="logo vite" alt="Vite logo" />
-				</a>
-				<a href="https://tauri.app" target="_blank" rel="noopener">
-					<img src="/tauri.svg" className="logo tauri" alt="Tauri logo" />
-				</a>
-				<a href="https://react.dev" target="_blank" rel="noopener">
-					<img src={reactLogo} className="logo react" alt="React logo" />
-				</a>
-			</div>
-			<p>Click on the Tauri, Vite, and React logos to learn more.</p>
+				<AddTodoForm onAdd={add} />
 
-			<form
-				className="row"
-				onSubmit={(e) => {
-					e.preventDefault();
-					greet();
-				}}
-			>
-				<input
-					id="greet-input"
-					onChange={(e) => setName(e.currentTarget.value)}
-					placeholder="Enter a name..."
+				<TodoList
+					todos={todos}
+					onToggle={toggle}
+					onRemove={remove}
+					onReorder={reorder}
 				/>
-				<button type="submit">Greet</button>
-			</form>
-			<p>{greetMsg}</p>
-		</main>
+			</div>
+		</div>
 	);
 }
 
